@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบศิลปะ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --maroon:#7a1f3d; --maroon-dark:#5a1530; --maroon-light:#9c2c52;
+    --green-ok:#2e7d4f; --red-bad:#c0392b; --bg:#f4efe9; --card:#ffffff;
+    --border:#e4dcd3; --text:#33282b; --muted:#8a7a80;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Kanit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:24px 12px 60px;}
+  .wrap{width:100%;max-width:760px;}
+  header{text-align:center;margin-bottom:24px;}
+  header h1{font-size:1.5rem;font-weight:600;color:var(--maroon-dark);margin:0 0 4px;}
+  header p{margin:0;color:var(--muted);font-size:0.95rem;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 4px 18px rgba(122,31,61,0.06);margin-bottom:20px;}
+  .screen{display:none;}
+  .screen.active{display:block;}
+  .chapter-list{display:flex;flex-direction:column;gap:12px;margin:20px 0;}
+  .chapter-option{display:flex;align-items:center;gap:14px;border:2px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;transition:border-color .15s, background .15s;}
+  .chapter-option:hover{border-color:var(--maroon-light);}
+  .chapter-option.checked{border-color:var(--maroon);background:#fbf1f4;}
+  .chapter-option input{width:20px;height:20px;accent-color:var(--maroon);flex-shrink:0;}
+  .chapter-option .info b{display:block;font-size:1rem;color:var(--maroon-dark);}
+  .chapter-option .info span{font-size:0.85rem;color:var(--muted);}
+  .select-actions{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;flex-wrap:wrap;}
+  .link-btn{background:none;border:none;color:var(--maroon);font-family:'Kanit',sans-serif;font-size:0.85rem;cursor:pointer;text-decoration:underline;padding:4px 0;}
+  button.primary{display:block;width:100%;background:var(--maroon);color:#fff;border:none;border-radius:12px;padding:14px;font-size:1.05rem;font-weight:500;font-family:'Kanit',sans-serif;cursor:pointer;transition:background .15s;margin-top:8px;}
+  button.primary:hover{background:var(--maroon-dark);}
+  button.secondary{display:block;width:100%;background:#fff;color:var(--maroon);border:2px solid var(--maroon);border-radius:12px;padding:12px;font-size:1rem;font-weight:500;font-family:'Kanit',sans-serif;cursor:pointer;margin-top:10px;}
+  button.secondary:hover{background:#fbf1f4;}
+  .quiz-topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;font-size:0.9rem;color:var(--muted);}
+  .progress-bar{height:8px;background:var(--border);border-radius:6px;overflow:hidden;margin-bottom:20px;}
+  .progress-fill{height:100%;background:var(--maroon);width:0%;transition:width .2s;}
+  .q-block{border-bottom:1px solid var(--border);padding-bottom:22px;margin-bottom:22px;}
+  .q-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+  .q-tag{display:inline-block;background:#fbf1f4;color:var(--maroon);font-size:0.75rem;font-weight:500;padding:2px 10px;border-radius:999px;margin-bottom:8px;}
+  .q-text{font-size:1.02rem;font-weight:500;margin:0 0 14px;line-height:1.5;}
+  .choice{display:flex;align-items:flex-start;gap:10px;border:1.5px solid var(--border);border-radius:10px;padding:11px 14px;margin-bottom:9px;cursor:pointer;transition:border-color .15s, background .15s;}
+  .choice:hover{border-color:var(--maroon-light);}
+  .choice.selected{border-color:var(--maroon);background:#fbf1f4;}
+  .choice input{margin-top:3px;accent-color:var(--maroon);flex-shrink:0;}
+  .choice label{cursor:pointer;line-height:1.45;}
+  .score-hero{text-align:center;padding:20px 10px 26px;}
+  .score-circle{width:140px;height:140px;border-radius:50%;border:8px solid var(--maroon);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 16px;}
+  .score-circle b{font-size:2rem;color:var(--maroon-dark);line-height:1;}
+  .score-circle span{font-size:0.8rem;color:var(--muted);margin-top:4px;}
+  .score-msg{font-size:1.1rem;font-weight:500;color:var(--maroon-dark);}
+  .review-item{border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px;}
+  .review-item.correct{border-color:var(--green-ok);background:#f2f9f4;}
+  .review-item.wrong{border-color:var(--red-bad);background:#fdf2f1;}
+  .review-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:0.8rem;font-weight:500;}
+  .badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:#fff;font-size:0.8rem;flex-shrink:0;}
+  .badge.ok{background:var(--green-ok);}
+  .badge.no{background:var(--red-bad);}
+  .review-q{font-weight:500;margin:0 0 10px;line-height:1.5;}
+  .review-line{font-size:0.92rem;margin:3px 0;line-height:1.5;}
+  .review-line b{font-weight:600;}
+  .your-ans.wrong-text{color:var(--red-bad);}
+  .your-ans.ok-text{color:var(--green-ok);}
+  .correct-ans{color:var(--green-ok);}
+  .filter-tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+  .filter-tab{border:1.5px solid var(--border);background:#fff;color:var(--muted);border-radius:999px;padding:6px 16px;font-size:0.85rem;cursor:pointer;font-family:'Kanit',sans-serif;}
+  .filter-tab.active{background:var(--maroon);border-color:var(--maroon);color:#fff;}
+  .empty-note{text-align:center;color:var(--muted);padding:20px;font-size:0.95rem;}
+  .warn{color:var(--red-bad);font-size:0.85rem;text-align:center;margin-top:6px;min-height:18px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>สรุปแนวข้อสอบศิลปะ</h1>
+    <p>เลือกหัวข้อที่ต้องการทดสอบ</p>
+  </header>
+
+  <div id="screen-select" class="screen active">
+    <div class="card">
+      <div class="select-actions">
+        <button class="link-btn" onclick="selectAll(true)">เลือกทั้งหมด</button>
+        <button class="link-btn" onclick="selectAll(false)">ยกเลิกทั้งหมด</button>
+      </div>
+      <div class="chapter-list" id="chapter-list"></div>
+      <button class="primary" onclick="startQuiz()">เริ่มทำแบบทดสอบ</button>
+      <div class="warn" id="select-warn"></div>
+    </div>
+  </div>
+
+  <div id="screen-quiz" class="screen">
+    <div class="card">
+      <div class="quiz-topbar">
+        <span id="quiz-title-label">แบบทดสอบ</span>
+        <span id="answered-count">ตอบแล้ว 0/0</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div id="quiz-questions"></div>
+      <button class="primary" onclick="submitQuiz()">ส่งคำตอบและตรวจ</button>
+      <div class="warn" id="submit-warn"></div>
+    </div>
+  </div>
+
+  <div id="screen-result" class="screen">
+    <div class="card score-hero">
+      <div class="score-circle">
+        <b id="score-number">0/0</b>
+        <span>คะแนนที่ได้</span>
+      </div>
+      <div class="score-msg" id="score-msg"></div>
+    </div>
+    <div class="card">
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-f="all" onclick="setFilter('all')">ทั้งหมด</button>
+        <button class="filter-tab" data-f="wrong" onclick="setFilter('wrong')">ตอบผิด</button>
+        <button class="filter-tab" data-f="correct" onclick="setFilter('correct')">ตอบถูก</button>
+      </div>
+      <div id="review-list"></div>
+      <div class="empty-note" id="review-empty" style="display:none;">ไม่มีข้อในหมวดนี้ 🎉</div>
+    </div>
+    <button class="primary" onclick="retrySameChapters()">ทำแบบทดสอบชุดนี้อีกครั้ง</button>
+    <button class="secondary" onclick="backToSelect()">เลือกหัวข้อใหม่</button>
+  </div>
+</div>
+
+<script>
+/* ในข้อมูลนี้ ตัวเลือกแรกของทุกข้อคือคำตอบที่ถูก โปรแกรมจะสลับตำแหน่งให้เองตอนทำข้อสอบ */
+const CHAPTERS = [
+  {
+    id:1, name:"หัวข้อ 1", topic:"ศิลปะและสถาปัตยกรรมไทย",
+    questions:[
+      {q:"Which material is traditionally used to create many Thai temple roof decorations?", choices:["Gold leaf","Marble","Stainless steel","Plastic"]},
+      {q:"What is the main purpose of a Buddha statue in a Thai temple?", choices:["To symbolize Buddhist teachings and faith","To mark the boundary of a village","To display the wealth of merchants","To serve only as a garden decoration"]},
+      {q:"Which Thai architectural structure is commonly found at the entrance of a Buddhist temple?", choices:["A temple gate (Pratu)","A lighthouse","An amphitheater","A clock tower"]},
+      {q:"Which famous Thai temple in Bangkok is known as the Temple of the Emerald Buddha?", choices:["Wat Phra Kaew","Wat Arun","Wat Pho","Wat Saket"]},
+      {q:"What is the name of the tall, tower-like structure commonly found in Khmer-influenced Thai temples?", choices:["Prang","Sala","Ho Trai","Kuti"]},
+      {q:"What is the main function of a chedi in traditional Thai architecture?", choices:["To house or commemorate sacred relics","To provide living quarters for monks","To store rice for the village","To serve as a marketplace"]},
+      {q:"Which Thai art form is traditionally performed using intricately decorated masks?", choices:["Khon","Likay","Nang Talung","Ram Wong"]},
+      {q:"Which Thai decorative art technique involves applying a thin layer of gold to a surface?", choices:["Gilding","Weaving","Carving","Glazing"]},
+      {q:"Which traditional Thai decorative motif is inspired by flame-like forms?", choices:["Kanok pattern","Prajam Yam pattern","Lotus petal pattern","Checkered pattern"]}
+    ]
+  },
+  {
+    id:2, name:"หัวข้อ 2", topic:"ทัศนศิลป์และองค์ประกอบศิลป์ (ชุดที่ 1)",
+    questions:[
+      {q:"Which element of art refers to the lightness of a color?", choices:["Value","Shape","Line","Space"]},
+      {q:"What is the basic element of art that describes the path of a moving point?", choices:["Line","Form","Color","Texture"]},
+      {q:"Which element of art refers to the surface quality of an object?", choices:["Texture","Value","Space","Shape"]},
+      {q:"Which principle of art describes the distribution of visual weight in a composition?", choices:["Balance","Rhythm","Contrast","Movement"]},
+      {q:"Which art principle creates a strong difference between light and dark areas?", choices:["Contrast","Unity","Repetition","Proportion"]}
+    ]
+  },
+  {
+    id:3, name:"หัวข้อ 3", topic:"ทัศนศิลป์และองค์ประกอบศิลป์ (ชุดที่ 2)",
+    questions:[
+      {q:"Which element of art refers to the lightness or darkness of a color?", choices:["Value","Hue","Intensity","Texture"]},
+      {q:"What is the basic element of art that describes the path of a moving point?", choices:["Line","Shape","Space","Value"]},
+      {q:"Which element of art refers to the surface quality of an object?", choices:["Texture","Color","Line","Form"]},
+      {q:"Which three colors are traditionally called primary colors in the RYB color model?", choices:["Red, yellow, and blue","Red, green, and blue","Orange, green, and violet","Cyan, magenta, and black"]},
+      {q:"Which pair consists of complementary colors in the traditional RYB color wheel?", choices:["Red and green","Red and orange","Blue and violet","Yellow and green"]},
+      {q:"In art, what does the term \"composition\" mean?", choices:["The arrangement of visual elements in an artwork","The price of an artwork","The chemical formula of paint","The age of an artwork"]}
+    ]
+  },
+  {
+    id:4, name:"หัวข้อ 4", topic:"ประวัติศาสตร์ศิลป์ระดับโลก",
+    questions:[
+      {q:"Which ancient civilization built the pyramids at Giza?", choices:["Mona Lisa","The Last Supper","The Birth of Venus","The Starry Night"]},
+      {q:"Which architectural style is characterize painting by Leonardo da Vinci features a mysterious smile?", choices:["Gothic architecture","Romanesque architecture","Baroque architecture","Neoclassical architecture"]},
+      {q:"Which prehistoric monument in England consists of a circular arrangement of large standing stones?", choices:["Stonehenge","Colosseum","Petra","Angkor Wat"]},
+      {q:"Which country is home to the famous Taj Mahal?", choices:["India","Iran","Turkey","Pakistan"]},
+      {q:"Which ancient Greek building on the Acropolis was dedicated to the goddess Athena?", choices:["Parthenon","Pantheon","Colosseum","Temple of Zeus"]},
+      {q:"Which civilization is famous for creating monumental stone statues called moai on Easter Island?", choices:["Rapa Nui","Maya","Inca","Aztec"]}
+    ]
+  }
+];
+
+let quizPool = [];
+let userAnswers = [];
+let currentFilter = "all";
+let lastSelectedChapterIds = [];
+const LETTERS = ["A","B","C","D"];
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function renderChapterList(){
+  const list = document.getElementById("chapter-list");
+  list.innerHTML = "";
+  CHAPTERS.forEach(ch=>{
+    const div = document.createElement("label");
+    div.className = "chapter-option";
+    div.innerHTML = `
+      <input type="checkbox" value="${ch.id}" onchange="onChapterToggle(this)">
+      <div class="info"><b>${ch.name}: ${ch.topic}</b><span>${ch.questions.length} ข้อ</span></div>`;
+    list.appendChild(div);
+  });
+}
+function onChapterToggle(el){
+  el.closest(".chapter-option").classList.toggle("checked", el.checked);
+  document.getElementById("select-warn").textContent = "";
+}
+function selectAll(state){
+  document.querySelectorAll("#chapter-list input[type=checkbox]").forEach(cb=>{
+    cb.checked = state;
+    cb.closest(".chapter-option").classList.toggle("checked", state);
+  });
+}
+
+function startQuiz(){
+  const checked = Array.from(document.querySelectorAll("#chapter-list input:checked")).map(cb=>parseInt(cb.value));
+  if(checked.length === 0){
+    document.getElementById("select-warn").textContent = "กรุณาเลือกอย่างน้อย 1 หัวข้อ ก่อนเริ่มทำแบบทดสอบ";
+    return;
+  }
+  lastSelectedChapterIds = checked;
+  buildPool(checked);
+  renderQuiz();
+  showScreen("screen-quiz");
+}
+
+function buildPool(chapterIds){
+  const pool = [];
+  chapterIds.forEach(id=>{
+    const ch = CHAPTERS.find(c=>c.id===id);
+    ch.questions.forEach(qu=>{
+      const choices = shuffle(qu.choices);
+      pool.push({chapterLabel:ch.name, q:qu.q, choices:choices, answer:choices.indexOf(qu.choices[0])});
+    });
+  });
+  quizPool = shuffle(pool);
+  userAnswers = new Array(quizPool.length).fill(null);
+}
+
+function renderQuiz(){
+  const names = lastSelectedChapterIds.map(id=>CHAPTERS.find(c=>c.id===id).name).join(", ");
+  document.getElementById("quiz-title-label").textContent = "ทดสอบ: " + names;
+  document.getElementById("submit-warn").textContent = "";
+  updateAnsweredCount();
+  const container = document.getElementById("quiz-questions");
+  container.innerHTML = "";
+  quizPool.forEach((item, idx)=>{
+    const block = document.createElement("div");
+    block.className = "q-block";
+    let choicesHtml = "";
+    item.choices.forEach((c, ci)=>{
+      choicesHtml += `
+        <div class="choice" id="choice-${idx}-${ci}" onclick="selectAnswer(${idx}, ${ci})">
+          <input type="radio" name="q${idx}" id="radio-${idx}-${ci}">
+          <label for="radio-${idx}-${ci}">${LETTERS[ci]}. ${c}</label>
+        </div>`;
+    });
+    block.innerHTML = `
+      <span class="q-tag">${item.chapterLabel}</span>
+      <p class="q-text">${idx+1}. ${item.q}</p>
+      ${choicesHtml}`;
+    container.appendChild(block);
+  });
+}
+
+function selectAnswer(qIdx, choiceIdx){
+  userAnswers[qIdx] = choiceIdx;
+  for(let i=0;i<4;i++){
+    document.getElementById(`choice-${qIdx}-${i}`).classList.toggle("selected", i===choiceIdx);
+  }
+  document.getElementById(`radio-${qIdx}-${choiceIdx}`).checked = true;
+  updateAnsweredCount();
+}
+
+function updateAnsweredCount(){
+  const answered = userAnswers.filter(a=>a!==null).length;
+  document.getElementById("answered-count").textContent = `ตอบแล้ว ${answered}/${quizPool.length}`;
+  document.getElementById("progress-fill").style.width = (quizPool.length ? answered/quizPool.length*100 : 0) + "%";
+}
+
+function submitQuiz(){
+  const unanswered = userAnswers.filter(a=>a===null).length;
+  if(unanswered > 0){
+    document.getElementById("submit-warn").textContent = `ยังเหลือ ${unanswered} ข้อที่ยังไม่ได้ตอบ กรุณาตอบให้ครบก่อนส่งคำตอบ`;
+    return;
+  }
+  showResult();
+}
+
+function showResult(){
+  const total = quizPool.length;
+  const correct = quizPool.filter((item,i)=>userAnswers[i]===item.answer).length;
+  document.getElementById("score-number").textContent = `${correct}/${total}`;
+  const pct = correct/total*100;
+  let msg;
+  if(pct === 100) msg = "ยอดเยี่ยมมาก! ตอบถูกทุกข้อ 🎉";
+  else if(pct >= 80) msg = "เก่งมาก! ทำได้ดีเยี่ยม";
+  else if(pct >= 60) msg = "ทำได้ดี ลองทบทวนข้อที่ผิดอีกนิด";
+  else msg = "ควรกลับไปทบทวนเนื้อหาเพิ่มเติมนะ สู้ ๆ!";
+  document.getElementById("score-msg").textContent = msg;
+  setFilter("all");
+  showScreen("screen-result");
+}
+
+function setFilter(f){
+  currentFilter = f;
+  document.querySelectorAll(".filter-tab").forEach(t=>t.classList.toggle("active", t.dataset.f===f));
+  renderReview();
+}
+
+function renderReview(){
+  const list = document.getElementById("review-list");
+  list.innerHTML = "";
+  let shown = 0;
+  quizPool.forEach((item, idx)=>{
+    const userIdx = userAnswers[idx];
+    const ok = userIdx === item.answer;
+    if(currentFilter === "wrong" && ok) return;
+    if(currentFilter === "correct" && !ok) return;
+    shown++;
+    const div = document.createElement("div");
+    div.className = "review-item " + (ok ? "correct" : "wrong");
+    div.innerHTML = `
+      <div class="review-head">
+        <span class="badge ${ok?'ok':'no'}">${ok?'✓':'✕'}</span>
+        <span>${item.chapterLabel} • ข้อ ${idx+1}</span>
+      </div>
+      <p class="review-q">${item.q}</p>
+      <p class="review-line">คำตอบของคุณ: <b class="your-ans ${ok?'ok-text':'wrong-text'}">${LETTERS[userIdx]}. ${item.choices[userIdx]}</b></p>
+      ${ok ? "" : `<p class="review-line">คำตอบที่ถูกต้อง: <b class="correct-ans">${LETTERS[item.answer]}. ${item.choices[item.answer]}</b></p>`}`;
+    list.appendChild(div);
+  });
+  document.getElementById("review-empty").style.display = shown === 0 ? "block" : "none";
+}
+
+function retrySameChapters(){
+  buildPool(lastSelectedChapterIds);
+  renderQuiz();
+  showScreen("screen-quiz");
+}
+function backToSelect(){
+  document.getElementById("select-warn").textContent = "";
+  showScreen("screen-select");
+}
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+renderChapterList();
+</script>
+</body>
+</html>
